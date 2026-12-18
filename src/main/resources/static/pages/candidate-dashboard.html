@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard — IntelliHire</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="appNavbar"></nav>
+
+<div class="ih-shell">
+<aside class="ih-sidebar" aria-label="Candidate navigation">
+    <div class="ih-sidebar-label">Candidate Workspace</div>
+    <a href="#quickMatchCard" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Quick Match Finder</span>
+    </a>
+    <a href="#profileForm" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile &amp; Skills</span>
+    </a>
+    <a href="#resumeUploadForm" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Resumes &amp; Parsing</span>
+    </a>
+    <a href="#myApplicationsList" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>Applications</span>
+    </a>
+    <a href="#interviewsList" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Interviews</span>
+    </a>
+    <a href="#notificationsList" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Notifications</span>
+    </a>
+</aside>
+
+<main class="ih-workspace">
+    <div class="ih-page-header">
+        <div>
+            <h1 class="ih-page-title">Candidate Workspace</h1>
+            <p class="ih-page-subtitle">Manage your profile, verify parsed resume skills, and track applications.</p>
+        </div>
+        <a href="/pages/jobs.html" class="btn btn-ih-primary">Explore Open Jobs &rarr;</a>
+    </div>
+    <div id="pageAlert" class="ih-alert d-none"></div>
+
+    <div class="ih-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <h1 class="h5 fw-bold mb-0">Profile Completeness</h1>
+                <small class="text-muted">Complete your profile to improve explainable job matching</small>
+            </div>
+            <span id="completenessLabel" class="ih-badge ih-badge-teal">0%</span>
+        </div>
+        <div class="ih-progress">
+            <div id="completenessBar" class="ih-progress-bar" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="ih-card mb-4">
+                <h2 class="ih-card-title">Professional Profile</h2>
+                <form id="profileForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Headline</label>
+                        <input type="text" id="headline" class="form-control" placeholder="e.g. Java Backend Developer | Spring Boot">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Professional Summary</label>
+                        <textarea id="summary" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Experience (Years)</label>
+                            <input type="number" step="0.5" min="0" max="60" id="experienceYears" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Highest Education</label>
+                            <select id="highestEducation" class="form-select">
+                                <option value="">Select...</option>
+                                <option value="HIGH_SCHOOL">High School</option>
+                                <option value="DIPLOMA">Diploma</option>
+                                <option value="BACHELORS">Bachelor's</option>
+                                <option value="MASTERS">Master's</option>
+                                <option value="PHD">PhD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Location</label>
+                            <input type="text" id="location" class="form-control" placeholder="e.g. Bengaluru, IN">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">LinkedIn URL</label>
+                            <input type="url" id="linkedinUrl" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">GitHub URL</label>
+                            <input type="url" id="githubUrl" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-ih-primary">Save Profile</button>
+                </form>
+            </div>
+
+            <div class="ih-card">
+                <h2 class="ih-card-title">Projects</h2>
+                <div id="projectsList" class="mb-3"></div>
+                <form id="projectForm" class="border-top pt-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <input type="text" id="projTitle" class="form-control form-control-sm" placeholder="Project title" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" id="projStack" class="form-control form-control-sm" placeholder="Tech stack (e.g. Java, Spring Boot, MySQL)">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <textarea id="projDesc" class="form-control form-control-sm" rows="2" placeholder="Project description"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-ih-navy">Add Project</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="ih-card mb-4">
+                <h2 class="ih-card-title">Skills &amp; Proficiency</h2>
+                <div id="skillsList" class="d-flex flex-wrap gap-2 mb-3"></div>
+                <form id="skillForm" class="border-top pt-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <input type="text" id="skillName" class="form-control form-control-sm" placeholder="e.g. Java, Spring Boot" required>
+                        </div>
+                        <div class="col-5">
+                            <select id="skillProficiency" class="form-select form-select-sm">
+                                <option value="BEGINNER">Beginner</option>
+                                <option value="INTERMEDIATE" selected>Intermediate</option>
+                                <option value="ADVANCED">Advanced</option>
+                                <option value="EXPERT">Expert</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-ih-primary">Add / Update Skill</button>
+                </form>
+            </div>
+
+            <div class="ih-card">
+                <h2 class="ih-card-title">Certifications</h2>
+                <div id="certsList" class="mb-3"></div>
+                <form id="certForm" class="border-top pt-3">
+                    <div class="mb-2">
+                        <input type="text" id="certName" class="form-control form-control-sm" placeholder="Certification name" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" id="certOrg" class="form-control form-control-sm" placeholder="Issuing organization" required>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-ih-navy">Add Certification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="ih-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="ih-card-title mb-0">Resume Upload &amp; Extraction Review</h2>
+                <small class="text-muted">Upload PDF or DOCX (max 5 MB). Review and confirm extracted skills before matching.</small>
+            </div>
+        </div>
+        <form id="resumeUploadForm" class="row g-2 align-items-center mb-3">
+            <div class="col-md-8">
+                <input type="file" id="resumeFile" class="form-control form-control-sm" accept=".pdf,.docx" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" id="uploadResumeBtn" class="btn btn-sm btn-ih-primary w-100">Upload &amp; Extract</button>
+            </div>
+        </form>
+        <div id="resumeList" class="mb-3"></div>
+        <div id="extractionReviewPanel" class="border rounded p-3 bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="small">Extraction Review: <span id="reviewFileName"></span></strong>
+                <span id="reviewVerifiedBadge" class="ih-badge ih-badge-warning">Needs Review</span>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Confirmed Skills (comma-separated)</label>
+                <input type="text" id="reviewSkillsInput" class="form-control form-control-sm">
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Detected Experience (Years)</label>
+                    <input type="number" step="0.5" min="0" max="60" id="reviewExpInput" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Detected Education</label>
+                    <select id="reviewEduInput" class="form-select form-select-sm">
+                        <option value="">Not detected</option>
+                        <option value="HIGH_SCHOOL">High School</option>
+                        <option value="DIPLOMA">Diploma</option>
+                        <option value="BACHELORS">Bachelor's</option>
+                        <option value="MASTERS">Master's</option>
+                        <option value="PHD">PhD</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Extracted Text Preview</label>
+                <pre id="reviewRawPreview" class="bg-white border rounded p-2 small mb-0" style="max-height:140px;overflow:auto;white-space:pre-wrap;"></pre>
+            </div>
+            <button type="button" id="confirmExtractionBtn" class="btn btn-sm btn-ih-primary">Confirm &amp; Apply to Profile</button>
+        </div>
+    </div>
+
+    <div class="ih-card mt-4" id="quickMatchCard">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="ih-card-title mb-0">Quick Job Match Finder</h2>
+                <small class="text-muted">Preview your explainable compatibility score on latest published jobs</small>
+            </div>
+            <a href="/pages/jobs.html" class="btn btn-sm btn-ih-primary">Open Full Job Board &rarr;</a>
+        </div>
+        <div id="quickJobsList"></div>
+    </div>
+
+    <div class="ih-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="ih-card-title mb-0">My Applications</h2>
+            <a href="/pages/jobs.html" class="btn btn-sm btn-outline-secondary">Find Jobs</a>
+        </div>
+        <div id="myApplicationsList"></div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="ih-card">
+                <h2 class="ih-card-title">Interview Schedule</h2>
+                <div id="interviewsList"></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ih-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="ih-card-title mb-0">Notifications</h2>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="markAllRead()">Mark All Read</button>
+                </div>
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+    </div>
+</main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+    const currentUser = requireRole('ROLE_CANDIDATE');
+    let activeReviewResumeId = null;
+    if (currentUser) {
+        renderUnifiedNavbar('dashboard');
+        loadProfile();
+        loadResumes();
+        loadQuickJobs();
+        loadMyApplications();
+        loadInterviews();
+        loadNotifications();
+    }
+
+    async function loadProfile() {
+        try {
+            const res = await apiRequest('/candidates/me');
+            renderProfile(res.data);
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    }
+
+    function renderProfile(p) {
+        document.getElementById('completenessLabel').textContent = `${p.completenessScore}%`;
+        document.getElementById('completenessBar').style.width = `${p.completenessScore}%`;
+        document.getElementById('headline').value = p.headline || '';
+        document.getElementById('summary').value = p.summary || '';
+        document.getElementById('experienceYears').value = p.totalExperienceYears ?? 0;
+        document.getElementById('highestEducation').value = p.highestEducation || '';
+        document.getElementById('location').value = p.location || '';
+        document.getElementById('linkedinUrl').value = p.linkedinUrl || '';
+        document.getElementById('githubUrl').value = p.githubUrl || '';
+
+        const skillsEl = document.getElementById('skillsList');
+        skillsEl.innerHTML = p.skills.length
+            ? p.skills.map(s => `
+                <span class="ih-skill-chip">
+                    <span>${escapeHtml(s.skillName)} <small class="text-muted">(${escapeHtml(s.proficiencyLevel)})</small></span>
+                    <button type="button" onclick="removeSkill(${s.id})" aria-label="Remove">&times;</button>
+                </span>`).join('')
+            : '<div class="ih-empty-state w-100 py-3">No skills added yet.</div>';
+
+        const projEl = document.getElementById('projectsList');
+        projEl.innerHTML = p.projects.length
+            ? p.projects.map(pr => `
+                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-semibold small">${escapeHtml(pr.title)}</div>
+                        <div class="small text-muted">${escapeHtml(pr.techStack || '')}</div>
+                        <div class="small">${escapeHtml(pr.description || '')}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeProject(${pr.id})">Remove</button>
+                </div>`).join('')
+            : '<div class="ih-empty-state py-3">No projects added yet.</div>';
+
+        const certsEl = document.getElementById('certsList');
+        certsEl.innerHTML = p.certifications.length
+            ? p.certifications.map(c => `
+                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-semibold small">${escapeHtml(c.name)}</div>
+                        <div class="small text-muted">${escapeHtml(c.issuingOrg)}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCert(${c.id})">Remove</button>
+                </div>`).join('')
+            : '<div class="ih-empty-state py-3">No certifications added yet.</div>';
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('pageAlert');
+        try {
+            const res = await apiRequest('/candidates/me', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    headline: document.getElementById('headline').value,
+                    summary: document.getElementById('summary').value,
+                    totalExperienceYears: parseFloat(document.getElementById('experienceYears').value || '0'),
+                    highestEducation: document.getElementById('highestEducation').value || null,
+                    location: document.getElementById('location').value,
+                    linkedinUrl: document.getElementById('linkedinUrl').value,
+                    githubUrl: document.getElementById('githubUrl').value
+                })
+            });
+            renderProfile(res.data);
+            showAlert('pageAlert', 'Profile updated successfully', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    document.getElementById('skillForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await apiRequest('/candidates/me/skills', {
+                method: 'POST',
+                body: JSON.stringify({
+                    skillName: document.getElementById('skillName').value,
+                    proficiencyLevel: document.getElementById('skillProficiency').value
+                })
+            });
+            document.getElementById('skillForm').reset();
+            renderProfile(res.data);
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await apiRequest('/candidates/me/projects', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title: document.getElementById('projTitle').value,
+                    techStack: document.getElementById('projStack').value,
+                    description: document.getElementById('projDesc').value
+                })
+            });
+            document.getElementById('projectForm').reset();
+            renderProfile(res.data);
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    document.getElementById('certForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await apiRequest('/candidates/me/certifications', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: document.getElementById('certName').value,
+                    issuingOrg: document.getElementById('certOrg').value
+                })
+            });
+            document.getElementById('certForm').reset();
+            renderProfile(res.data);
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    async function removeSkill(id) {
+        const res = await apiRequest(`/candidates/me/skills/${id}`, { method: 'DELETE' });
+        renderProfile(res.data);
+    }
+
+    async function removeProject(id) {
+        const res = await apiRequest(`/candidates/me/projects/${id}`, { method: 'DELETE' });
+        renderProfile(res.data);
+    }
+
+    async function removeCert(id) {
+        const res = await apiRequest(`/candidates/me/certifications/${id}`, { method: 'DELETE' });
+        renderProfile(res.data);
+    }
+
+    async function loadResumes() {
+        try {
+            const res = await apiRequest('/candidates/me/resumes');
+            const listEl = document.getElementById('resumeList');
+            if (!res.data.length) {
+                listEl.innerHTML = '<div class="ih-empty-state py-3">No resumes uploaded yet.</div>';
+                return;
+            }
+            listEl.innerHTML = res.data.map(r => `
+                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-semibold small">${escapeHtml(r.fileName)}</span>
+                        <span class="badge bg-secondary ms-1">v${r.versionNumber}</span>
+                        ${r.active ? '<span class="ih-badge ih-badge-success ms-1">Active</span>' : ''}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="viewExtraction(${r.id})">Review Extraction</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteResume(${r.id})">Delete</button>
+                    </div>
+                </div>`).join('');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    }
+
+    document.getElementById('resumeUploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('pageAlert');
+        const fileInput = document.getElementById('resumeFile');
+        if (!fileInput.files.length) return;
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        const btn = document.getElementById('uploadResumeBtn');
+        btn.disabled = true;
+        btn.textContent = 'Extracting...';
+        try {
+            const res = await apiRequest('/candidates/me/resumes', { method: 'POST', body: formData });
+            fileInput.value = '';
+            renderExtractionPanel(res.data);
+            await loadResumes();
+            showAlert('pageAlert', 'Resume uploaded and parsed successfully', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Upload & Extract';
+        }
+    });
+
+    async function viewExtraction(resumeId) {
+        const res = await apiRequest(`/candidates/me/resumes/${resumeId}/extraction`);
+        renderExtractionPanel(res.data);
+    }
+
+    function renderExtractionPanel(data) {
+        activeReviewResumeId = data.resumeId;
+        document.getElementById('extractionReviewPanel').classList.remove('d-none');
+        document.getElementById('reviewFileName').textContent = data.fileName;
+        const badge = document.getElementById('reviewVerifiedBadge');
+        badge.textContent = data.verifiedByCandidate ? 'Verified' : 'Needs Review';
+        badge.className = 'ih-badge ' + (data.verifiedByCandidate ? 'ih-badge-success' : 'ih-badge-warning');
+        const skills = data.correctedData?.confirmedSkills
+            || (data.extractedData?.skills || []).map(s => s.canonicalName);
+        document.getElementById('reviewSkillsInput').value = skills.join(', ');
+        document.getElementById('reviewExpInput').value =
+            data.correctedData?.experienceYears ?? data.extractedData?.estimatedExperienceYears ?? '';
+        document.getElementById('reviewEduInput').value =
+            data.correctedData?.highestEducation ?? data.extractedData?.detectedEducation ?? '';
+        document.getElementById('reviewRawPreview').textContent = data.rawTextPreview || '';
+    }
+
+    document.getElementById('confirmExtractionBtn').addEventListener('click', async () => {
+        if (!activeReviewResumeId) return;
+        const confirmedSkills = document.getElementById('reviewSkillsInput').value
+            .split(',').map(s => s.trim()).filter(Boolean);
+        const expVal = document.getElementById('reviewExpInput').value;
+        const eduVal = document.getElementById('reviewEduInput').value || null;
+        try {
+            const res = await apiRequest(`/candidates/me/resumes/${activeReviewResumeId}/extraction`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    confirmedSkills,
+                    experienceYears: expVal ? parseFloat(expVal) : null,
+                    highestEducation: eduVal
+                })
+            });
+            renderExtractionPanel(res.data);
+            await loadProfile();
+            showAlert('pageAlert', 'Verified skills and details applied to profile', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    async function deleteResume(id) {
+        await apiRequest(`/candidates/me/resumes/${id}`, { method: 'DELETE' });
+        if (activeReviewResumeId === id) {
+            document.getElementById('extractionReviewPanel').classList.add('d-none');
+            activeReviewResumeId = null;
+        }
+        await loadResumes();
+    }
+
+    async function loadMyApplications() {
+        const res = await apiRequest('/candidates/me/applications');
+        const apps = res.data.content || [];
+        const el = document.getElementById('myApplicationsList');
+        if (!apps.length) {
+            el.innerHTML = '<div class="ih-empty-state py-3">You have not applied to any jobs yet.</div>';
+            return;
+        }
+        el.innerHTML = apps.map(a => `
+            <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold small">${escapeHtml(a.jobTitle)} <span class="text-muted">&bull; ${escapeHtml(a.companyName)}</span></div>
+                    <span class="ih-badge ih-badge-teal">${a.status}</span>
+                    ${a.matchResult ? `<span class="small ms-2">Match: <strong>${a.matchResult.overallScore.toFixed(1)}/100</strong></span>` : ''}
+                </div>
+                ${a.status !== 'WITHDRAWN' && a.status !== 'OFFERED' && a.status !== 'REJECTED'
+                    ? `<button class="btn btn-sm btn-outline-danger" onclick="withdrawApp(${a.id})">Withdraw</button>` : ''}
+            </div>`).join('');
+    }
+
+    async function withdrawApp(appId) {
+        await apiRequest(`/applications/${appId}/withdraw`, { method: 'PATCH' });
+        await loadMyApplications();
+    }
+
+    async function loadInterviews() {
+        const res = await apiRequest('/interviews');
+        const list = res.data || [];
+        const el = document.getElementById('interviewsList');
+        if (!list.length) {
+            el.innerHTML = '<div class="ih-empty-state py-3">No interviews scheduled yet.</div>';
+            return;
+        }
+        el.innerHTML = list.map(i => `
+            <div class="border rounded p-2 mb-2">
+                <div class="fw-semibold small">${escapeHtml(i.jobTitle)} &bull; ${escapeHtml(i.companyName)}</div>
+                <div class="small text-muted">${new Date(i.scheduledAt).toLocaleString()} (${i.durationMinutes} min, ${i.mode})</div>
+                ${i.meetingLinkOrLocation ? `<div class="small">${escapeHtml(i.meetingLinkOrLocation)}</div>` : ''}
+            </div>`).join('');
+    }
+
+    async function loadNotifications() {
+        const res = await apiRequest('/notifications');
+        const list = res.data.content || [];
+        const el = document.getElementById('notificationsList');
+        if (!list.length) {
+            el.innerHTML = '<div class="ih-empty-state py-3">No notifications yet.</div>';
+            return;
+        }
+        el.innerHTML = list.map(n => `
+            <div class="border rounded p-2 mb-2 ${n.read ? 'bg-light' : 'border-primary'}">
+                <div class="fw-semibold small">${escapeHtml(n.title)}</div>
+                <div class="small text-muted">${escapeHtml(n.message)}</div>
+            </div>`).join('');
+    }
+
+    async function markAllRead() {
+        await apiRequest('/notifications/read-all', { method: 'PATCH' });
+        await loadNotifications();
+        renderUnifiedNavbar('dashboard');
+    }
+
+    async function loadQuickJobs() {
+        const res = await apiRequest('/jobs?size=4', {}, false);
+        const jobs = res.data?.content || [];
+        const el = document.getElementById('quickJobsList');
+        if (!jobs.length) {
+            el.innerHTML = '<div class="ih-empty-state py-3">No published jobs available right now.</div>';
+            return;
+        }
+        el.innerHTML = jobs.map(j => `
+            <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <div class="fw-semibold small">${escapeHtml(j.title)} <span class="text-muted">&bull; ${escapeHtml(j.company?.name || '')}</span></div>
+                    <div id="qm_${j.id}" class="small text-muted">Click Check Fit to compute live compatibility</div>
+                </div>
+                <button class="btn btn-sm btn-ih-navy" onclick="checkQuickFit(${j.id})">Check Fit</button>
+            </div>`).join('');
+    }
+
+    async function checkQuickFit(jobId) {
+        const target = document.getElementById(`qm_${jobId}`);
+        target.textContent = 'Calculating...';
+        try {
+            const res = await apiRequest(`/matching/jobs/${jobId}/preview`);
+            const m = res.data;
+            target.innerHTML = `Score: <strong>${m.overallScore.toFixed(1)}/100</strong> &bull; Matched: ${m.matchedRequiredSkills.map(escapeHtml).join(', ') || 'None'} &bull; Missing: <span class="text-danger">${m.missingRequiredSkills.map(escapeHtml).join(', ') || 'None'}</span>`;
+        } catch (err) {
+            target.textContent = err.message;
+        }
+    }
+</script>
+</body>
+</html>

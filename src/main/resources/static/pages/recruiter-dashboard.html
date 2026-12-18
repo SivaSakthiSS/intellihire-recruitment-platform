@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard — IntelliHire</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav id="appNavbar"></nav>
+
+<div class="ih-shell">
+<aside class="ih-sidebar" aria-label="Recruiter navigation">
+    <div class="ih-sidebar-label">Recruiter Workspace</div>
+    <a href="#companyForm" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+        <span>Company Profile</span>
+    </a>
+    <a href="#createJobForm" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Create Job</span>
+    </a>
+    <a href="#recruiterJobsList" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>Job Postings</span>
+    </a>
+    <a href="#pipelineChart" class="ih-sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Pipeline Analytics</span>
+    </a>
+</aside>
+
+<main class="ih-workspace">
+    <div class="ih-page-header">
+        <div>
+            <h1 class="ih-page-title">Recruiter Workspace</h1>
+            <p class="ih-page-subtitle">Publish roles, review ranked candidates, compare applicants, and schedule interviews.</p>
+        </div>
+        <button class="btn btn-ih-ghost" onclick="exportCsv()">Export CSV Report</button>
+    </div>
+    <div id="pageAlert" class="ih-alert d-none"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="ih-card">
+                <h1 class="ih-card-title">Recruiter Profile</h1>
+                <form id="recruiterProfileForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Job Title</label>
+                        <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Technical Recruiter">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Contact Phone</label>
+                        <input type="text" id="phone" class="form-control" placeholder="+91 9876543210">
+                    </div>
+                    <button type="submit" class="btn btn-ih-navy">Save Recruiter Info</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ih-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="ih-card-title mb-0">Company Profile</h2>
+                    <span id="verificationBadge" class="ih-badge ih-badge-warning">Not Created</span>
+                </div>
+                <form id="companyForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Company Name</label>
+                        <input type="text" id="companyName" class="form-control" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Industry</label>
+                            <input type="text" id="industry" class="form-control" placeholder="e.g. Enterprise Software">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Location</label>
+                            <input type="text" id="companyLocation" class="form-control" placeholder="e.g. Chennai, IN">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Website</label>
+                        <input type="url" id="website" class="form-control" placeholder="https://example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">About Company</label>
+                        <textarea id="companyDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-ih-primary">Save Company Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="ih-card">
+                <h2 class="ih-card-title">Create Job Posting</h2>
+                <form id="createJobForm">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Job Title</label>
+                        <input type="text" id="jobPostTitle" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <textarea id="jobPostDesc" class="form-control form-control-sm" rows="4" required minlength="20"></textarea>
+                        <button type="button" id="extractReqBtn" class="btn btn-sm btn-outline-secondary mt-1">Auto-Extract Skills from Description</button>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Required Skills (comma-separated)</label>
+                            <input type="text" id="reqSkills" class="form-control form-control-sm" placeholder="Java Programming, Spring Boot Framework">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Preferred Skills (comma-separated)</label>
+                            <input type="text" id="prefSkills" class="form-control form-control-sm" placeholder="Docker, Apache Lucene">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Min Exp (Yrs)</label>
+                            <input type="number" step="0.5" min="0" id="jobMinExp" class="form-control form-control-sm" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Education</label>
+                            <select id="jobReqEdu" class="form-select form-select-sm">
+                                <option value="">Any</option>
+                                <option value="BACHELORS">Bachelor's</option>
+                                <option value="MASTERS">Master's</option>
+                                <option value="PHD">PhD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Location</label>
+                            <input type="text" id="jobLocation" class="form-control form-control-sm" placeholder="Bengaluru, IN">
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="publishNow" checked>
+                        <label class="form-check-label small" for="publishNow">Publish immediately</label>
+                    </div>
+                    <button type="submit" class="btn btn-ih-primary btn-sm">Create Job Posting</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ih-card">
+                <h2 class="ih-card-title">My Job Postings</h2>
+                <div id="recruiterJobsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ih-card mt-4 d-none" id="applicantsPanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="ih-card-title mb-0">Ranked Applicants: <span id="applicantsJobTitle"></span></h2>
+            <button class="btn btn-sm btn-ih-navy" onclick="compareSelected()">Compare Selected (2-4)</button>
+        </div>
+        <div id="applicantsList"></div>
+        <div id="comparisonBox" class="mt-3"></div>
+    </div>
+
+    <div class="ih-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="ih-card-title mb-0">Recruitment Pipeline Analytics</h2>
+            <button class="btn btn-sm btn-outline-secondary" onclick="exportCsv()">Export CSV Report</button>
+        </div>
+        <div class="row g-3 align-items-center">
+            <div class="col-md-5" id="analyticsSummary"></div>
+            <div class="col-md-7"><canvas id="pipelineChart" height="120"></canvas></div>
+        </div>
+    </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+    const currentUser = requireRole('ROLE_RECRUITER');
+    if (currentUser) {
+        renderUnifiedNavbar('dashboard');
+        loadRecruiterData();
+        loadRecruiterJobs();
+        loadAnalytics();
+    }
+
+    async function loadRecruiterData() {
+        try {
+            const res = await apiRequest('/recruiter/profile');
+            const p = res.data;
+            document.getElementById('jobTitle').value = p.jobTitle || '';
+            document.getElementById('phone').value = p.phone || '';
+            if (p.company) {
+                renderCompany(p.company);
+            }
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    }
+
+    function renderCompany(c) {
+        document.getElementById('companyName').value = c.name || '';
+        document.getElementById('industry').value = c.industry || '';
+        document.getElementById('companyLocation').value = c.location || '';
+        document.getElementById('website').value = c.website || '';
+        document.getElementById('companyDescription').value = c.description || '';
+
+        const badge = document.getElementById('verificationBadge');
+        badge.textContent = c.verificationStatus;
+        badge.className = 'ih-badge ' + (
+            c.verificationStatus === 'VERIFIED' ? 'ih-badge-success'
+                : c.verificationStatus === 'REJECTED' ? 'ih-badge-danger'
+                    : 'ih-badge-warning'
+        );
+    }
+
+    document.getElementById('recruiterProfileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('pageAlert');
+        try {
+            await apiRequest('/recruiter/profile', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    jobTitle: document.getElementById('jobTitle').value,
+                    phone: document.getElementById('phone').value
+                })
+            });
+            showAlert('pageAlert', 'Recruiter profile updated', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    document.getElementById('companyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('pageAlert');
+        try {
+            const res = await apiRequest('/recruiter/company', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    name: document.getElementById('companyName').value,
+                    industry: document.getElementById('industry').value,
+                    location: document.getElementById('companyLocation').value,
+                    website: document.getElementById('website').value,
+                    description: document.getElementById('companyDescription').value
+                })
+            });
+            renderCompany(res.data);
+            showAlert('pageAlert', 'Company profile saved', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    document.getElementById('extractReqBtn').addEventListener('click', async () => {
+        const title = document.getElementById('jobPostTitle').value;
+        const description = document.getElementById('jobPostDesc').value;
+        if (!description || description.length < 10) return;
+        const res = await apiRequest('/recruiter/jobs/extract-requirements', {
+            method: 'POST',
+            body: JSON.stringify({ title, description })
+        });
+        const extracted = res.data;
+        if (extracted.skills?.length) {
+            document.getElementById('reqSkills').value = extracted.skills.map(s => s.canonicalName).join(', ');
+        }
+        if (extracted.estimatedExperienceYears) {
+            document.getElementById('jobMinExp').value = extracted.estimatedExperienceYears;
+        }
+        if (extracted.detectedEducation) {
+            document.getElementById('jobReqEdu').value = extracted.detectedEducation;
+        }
+    });
+
+    document.getElementById('createJobForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('pageAlert');
+        const reqList = document.getElementById('reqSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+            .map(skillName => ({ skillName, requirementType: 'REQUIRED', weight: 1.0 }));
+        const prefList = document.getElementById('prefSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+            .map(skillName => ({ skillName, requirementType: 'PREFERRED', weight: 1.0 }));
+        try {
+            await apiRequest('/recruiter/jobs', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title: document.getElementById('jobPostTitle').value,
+                    description: document.getElementById('jobPostDesc').value,
+                    location: document.getElementById('jobLocation').value,
+                    minExperienceYears: parseFloat(document.getElementById('jobMinExp').value || '0'),
+                    requiredEducation: document.getElementById('jobReqEdu').value || null,
+                    publishImmediately: document.getElementById('publishNow').checked,
+                    skills: [...reqList, ...prefList]
+                })
+            });
+            document.getElementById('createJobForm').reset();
+            await loadRecruiterJobs();
+            showAlert('pageAlert', 'Job posting created', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    });
+
+    async function loadRecruiterJobs() {
+        const res = await apiRequest('/recruiter/jobs');
+        const jobs = res.data.content || [];
+        const listEl = document.getElementById('recruiterJobsList');
+        if (!jobs.length) {
+            listEl.innerHTML = '<div class="ih-empty-state py-3">No job postings yet.</div>';
+            return;
+        }
+        listEl.innerHTML = jobs.map(j => `
+            <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold small">${escapeHtml(j.title)}</div>
+                    <span class="ih-badge ih-badge-teal">${j.status}</span>
+                </div>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewApplicants(${j.id}, '${escapeHtml(j.title).replace(/'/g, "\\'")}')">Applicants</button>
+                    ${j.status !== 'PUBLISHED' && j.status !== 'CLOSED' ? `<button class="btn btn-sm btn-outline-success" onclick="setJobStatus(${j.id}, 'PUBLISHED')">Publish</button>` : ''}
+                    ${j.status === 'PUBLISHED' ? `<button class="btn btn-sm btn-outline-warning" onclick="setJobStatus(${j.id}, 'PAUSED')">Pause</button>` : ''}
+                    ${j.status !== 'CLOSED' ? `<button class="btn btn-sm btn-outline-danger" onclick="setJobStatus(${j.id}, 'CLOSED')">Close</button>` : ''}
+                </div>
+            </div>`).join('');
+    }
+
+    async function setJobStatus(jobId, status) {
+        await apiRequest(`/recruiter/jobs/${jobId}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status })
+        });
+        await loadRecruiterJobs();
+    }
+
+    let currentApplicantsJobId = null;
+    async function viewApplicants(jobId, title) {
+        currentApplicantsJobId = jobId;
+        document.getElementById('applicantsPanel').classList.remove('d-none');
+        document.getElementById('applicantsJobTitle').textContent = title;
+        document.getElementById('comparisonBox').innerHTML = '';
+        const res = await apiRequest(`/recruiter/jobs/${jobId}/applicants`);
+        const apps = res.data || [];
+        const el = document.getElementById('applicantsList');
+        if (!apps.length) {
+            el.innerHTML = '<div class="ih-empty-state py-3">No applications received for this job yet.</div>';
+            return;
+        }
+        el.innerHTML = apps.map(a => `
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="form-check">
+                        <input class="form-check-input compare-cb" type="checkbox" value="${a.id}" id="cmp_${a.id}">
+                        <label class="form-check-label" for="cmp_${a.id}">
+                            <span class="fw-bold">${escapeHtml(a.candidateName)}</span>
+                            <span class="ih-badge ih-badge-teal ms-1">${a.status}</span>
+                        </label>
+                        <div class="small text-muted">${escapeHtml(a.candidateHeadline || '')}</div>
+                        ${a.matchResult ? `<div class="small mt-1">Match Score: <strong>${a.matchResult.overallScore.toFixed(1)}/100</strong> (Skills: ${a.matchResult.skillScore.toFixed(1)}, Semantic: ${a.matchResult.semanticScore.toFixed(1)})</div>` : ''}
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateAppStatus(${a.id}, 'UNDER_REVIEW', ${jobId}, '${escapeHtml(title).replace(/'/g, "\\'")}')">Review</button>
+                        <button class="btn btn-sm btn-outline-success" onclick="updateAppStatus(${a.id}, 'SHORTLISTED', ${jobId}, '${escapeHtml(title).replace(/'/g, "\\'")}')">Shortlist</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="quickSchedule(${a.id}, ${jobId}, '${escapeHtml(title).replace(/'/g, "\\'")}')">Schedule Interview</button>
+                        <button class="btn btn-sm btn-outline-dark" onclick="quickFeedback(${a.id})">Add Feedback</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="updateAppStatus(${a.id}, 'REJECTED', ${jobId}, '${escapeHtml(title).replace(/'/g, "\\'")}')">Reject</button>
+                    </div>
+                </div>
+            </div>`).join('');
+    }
+
+    async function compareSelected() {
+        const ids = Array.from(document.querySelectorAll('.compare-cb:checked')).map(cb => cb.value);
+        if (ids.length < 2 || ids.length > 4) {
+            showAlert('pageAlert', 'Select between 2 and 4 applicants to compare');
+            return;
+        }
+        const res = await apiRequest(`/recruiter/jobs/${currentApplicantsJobId}/compare?applicationIds=${ids.join(',')}`);
+        const rows = res.data.candidates || [];
+        document.getElementById('comparisonBox').innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered bg-white mb-0">
+                    <thead><tr><th>Candidate</th><th>Overall</th><th>Skills</th><th>Semantic</th><th>Exp</th><th>Edu</th><th>Missing Required</th></tr></thead>
+                    <tbody>${rows.map(c => `
+                        <tr>
+                            <td class="fw-semibold">${escapeHtml(c.candidateName)}</td>
+                            <td><strong>${c.overallScore.toFixed(1)}</strong></td>
+                            <td>${c.skillScore.toFixed(1)}</td>
+                            <td>${c.semanticScore.toFixed(1)}</td>
+                            <td>${c.experienceScore.toFixed(1)}</td>
+                            <td>${c.educationScore.toFixed(1)}</td>
+                            <td class="small text-danger">${c.missingRequiredSkills.map(escapeHtml).join(', ') || 'None'}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    async function quickSchedule(appId, jobId, title) {
+        const dt = prompt('Enter interview ISO date/time (e.g. 2026-12-25T10:00:00Z):');
+        if (!dt) return;
+        try {
+            await apiRequest('/recruiter/interviews', {
+                method: 'POST',
+                body: JSON.stringify({
+                    applicationId: appId,
+                    scheduledAt: dt,
+                    durationMinutes: 45,
+                    mode: 'VIDEO',
+                    meetingLinkOrLocation: 'https://meet.example.com/intellihire-' + appId
+                })
+            });
+            showAlert('pageAlert', 'Interview scheduled and candidate notified', 'success');
+            await viewApplicants(jobId, title);
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    }
+
+    async function quickFeedback(appId) {
+        const notes = prompt('Enter internal evaluation notes:');
+        if (!notes) return;
+        const rec = prompt('Recommendation (STRONG_HIRE, HIRE, HOLD, NO_HIRE):', 'HIRE');
+        if (!rec) return;
+        try {
+            await apiRequest(`/recruiter/applications/${appId}/feedback`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    rating: 4,
+                    recommendation: rec.trim().toUpperCase(),
+                    internalNotes: notes
+                })
+            });
+            showAlert('pageAlert', 'Evaluation feedback saved', 'success');
+        } catch (err) {
+            showAlert('pageAlert', err.message);
+        }
+    }
+
+    async function updateAppStatus(appId, status, jobId, title) {
+        await apiRequest(`/recruiter/applications/${appId}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status })
+        });
+        await viewApplicants(jobId, title);
+    }
+
+    let pipelineChart = null;
+    async function loadAnalytics() {
+        const res = await apiRequest('/recruiter/analytics');
+        const a = res.data;
+        document.getElementById('analyticsSummary').innerHTML = `
+            <div class="small">Total Jobs: <strong>${a.totalJobs}</strong> (Published: ${a.publishedJobs})</div>
+            <div class="small">Total Applications: <strong>${a.totalApplications}</strong></div>
+            <div class="small">Scheduled Interviews: <strong>${a.totalInterviews}</strong></div>
+            <div class="small">Average Match Score: <strong>${a.averageMatchScore.toFixed(1)} / 100</strong></div>`;
+        const labels = Object.keys(a.pipelineBreakdown || {});
+        const values = Object.values(a.pipelineBreakdown || {});
+        const ctx = document.getElementById('pipelineChart').getContext('2d');
+        if (pipelineChart) pipelineChart.destroy();
+        pipelineChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'Candidates', data: values, backgroundColor: '#0D9488' }] }
+        });
+    }
+
+    async function exportCsv() {
+        const token = TokenStore.getAccessToken();
+        const res = await fetch('/api/v1/recruiter/reports/export', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'intellihire-recruitment-report.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

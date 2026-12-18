@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — IntelliHire</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav class="ih-navbar d-flex justify-content-between align-items-center">
+    <a href="/" class="ih-brand">
+        <span class="ih-brand-icon">IH</span>
+        <span>IntelliHire</span>
+        <span class="ih-brand-badge">XAI</span>
+    </a>
+    <a href="/pages/login.html" class="btn btn-sm btn-ih-ghost">Sign In</a>
+</nav>
+
+<main class="ih-auth-split">
+    <section class="ih-auth-brand-pane">
+        <span class="ih-badge ih-badge-teal align-self-start mb-3">Get Started Free</span>
+        <h1 class="h2 fw-bold mb-3">Create your IntelliHire account in seconds.</h1>
+        <p class="opacity-75 mb-4">
+            Whether you are looking for your next engineering role or building a high-performing team, IntelliHire gives you full visibility into every match.
+        </p>
+        <div class="small opacity-75">
+            <div>&#10003; Instant Resume Skill Extraction</div>
+            <div>&#10003; Explainable Compatibility Breakdown</div>
+            <div>&#10003; End-to-End Interview &amp; Pipeline Tracking</div>
+        </div>
+    </section>
+
+    <section class="ih-auth-form-pane">
+        <div class="ih-card ih-auth-card">
+            <h2 class="h4 fw-bold mb-1">Create your account</h2>
+            <p class="text-muted small mb-4">Join IntelliHire as a candidate or recruiter</p>
+
+            <div id="registerAlert" class="ih-alert d-none"></div>
+
+            <form id="registerForm" novalidate>
+                <div class="mb-3">
+                    <label for="fullName" class="form-label small fw-semibold">Full name</label>
+                    <input type="text" id="fullName" class="form-control" required minlength="2" placeholder="e.g. Priya Sharma">
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label small fw-semibold">Email address</label>
+                    <input type="email" id="email" class="form-control" required placeholder="priya@example.com">
+                </div>
+                <div class="mb-3">
+                    <label for="role" class="form-label small fw-semibold">Account type</label>
+                    <select id="role" class="form-select" required>
+                        <option value="CANDIDATE">Candidate (Job Seeker)</option>
+                        <option value="RECRUITER">Recruiter (Employer)</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label small fw-semibold">Password</label>
+                    <input type="password" id="password" class="form-control" required minlength="8">
+                    <div class="form-text">Minimum 8 characters with uppercase, lowercase, and a digit.</div>
+                </div>
+                <button type="submit" id="registerBtn" class="btn btn-ih-primary w-100 py-2">Create Account</button>
+            </form>
+
+            <p class="text-center small text-muted mt-3 mb-0">
+                Already have an account? <a href="/pages/login.html" class="text-decoration-none fw-semibold">Sign in</a>
+            </p>
+        </div>
+    </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const presetRole = params.get('role');
+    if (presetRole === 'CANDIDATE' || presetRole === 'RECRUITER') {
+        document.getElementById('role').value = presetRole;
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert('registerAlert');
+        const btn = document.getElementById('registerBtn');
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
+        try {
+            const res = await apiRequest('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    fullName: document.getElementById('fullName').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    role: document.getElementById('role').value,
+                    password: document.getElementById('password').value
+                })
+            }, false);
+            TokenStore.saveSession(res.data);
+            redirectByRole(res.data.user);
+        } catch (err) {
+            const detail = err.fieldErrors
+                ? Object.values(err.fieldErrors).join('; ')
+                : (err.message || 'Registration failed');
+            showAlert('registerAlert', detail);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+        }
+    });
+</script>
+</body>
+</html>
